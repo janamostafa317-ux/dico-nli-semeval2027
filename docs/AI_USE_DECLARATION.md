@@ -1,5 +1,5 @@
-# AI-use declaration
-An AI assistant (Claude, Anthropic) helped with: explaining the task, writing/refactoring code (baselines,
-decoding, evaluation scripts, tests), and drafting text. All results were produced by running the code and
-checked with the organizers' official scorer. The team members reviewed and are responsible for the content.
-TODO (team): confirm and list per-member how AI was used, as the course requires.
+# AI Use Declaration
+
+AI assistants, including Claude (Anthropic) and ChatGPT (OpenAI), were used to support understanding the task, model design, code development and debugging, experiments, results interpretation, and documentation.
+
+All experimental results were obtained by running the project code. The team reviewed the work and takes responsibility for the submitted content.
