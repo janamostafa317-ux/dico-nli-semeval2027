@@ -1,0 +1,15 @@
+name: dico-nli
+channels: [conda-forge, pytorch]
+dependencies:
+  - python=3.10
+  - numpy
+  - pandas
+  - scikit-learn
+  - scipy
+  - pytest
+  - pip
+  - pip:
+      - torch
+      - transformers==4.48.3
+      - sentencepiece
+      - protobuf
