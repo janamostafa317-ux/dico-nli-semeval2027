@@ -63,8 +63,9 @@ grad-clip 1, last-epoch model (no checkpoint picking on dev), seeds 42/43/44. Tr
 **not reproduce the logits bit-for-bit** (GPU nondeterminism: a Colab rerun of C with lambda = 1 changed about 3% of the argmax predictions
 of two seeds, with the same scores within seed std). That is why the committed logits are the reference for all reported numbers.
 Library versions: `requirements.txt` pins transformers 4.48.3; a fresh Colab with this file gave transformers 4.48.3 and torch 2.14.1+cu130.
-The exact library versions of our original Colab sessions were not logged. The lambda runs were produced after the fp32-loading fix
-(model loaded in fp32 because of NaN losses with transformers 5.x).
+The exact library versions of the Colab sessions that produced `results/runs_v2/` were not logged. The lambda runs (`results/lambda_runs/`)
+were produced with transformers 5.24.1, after the fp32-loading fix (the model is loaded in fp32 because of NaN losses with transformers 5.x);
+this differs from the 4.48.3 pin in `requirements.txt`, which is another reason why the committed logits, not a retraining, are the reference.
 
 ## Results (dev set, 660 rows = 277 reversible pairs + 106 single rows; official scorer)
 
@@ -73,10 +74,10 @@ The exact library versions of our original Colab sessions were not logged. The l
 |Baseline|W-F1|SoftCons|HardCons|
 |-|-|-|-|
 |Majority|0.129|0.000|0.000|
-|TF-IDF plain|0.486|0.827|0.524|
+|TF-IDF plain|0.486|0.827|0.523|
 |TF-IDF directional|0.608|0.852|0.646|
 
-The TF-IDF baselines depend slightly on the scikit-learn version (the rest of the pipeline does not). With the pinned `environment.yml` (scikit-learn 1.3.2) the values are as above; with the latest scikit-learn from `pip install -r requirements.txt` (checked on a fresh Colab) they are plain 0.483 / 0.820 / 0.516 and directional 0.610 / 0.848 / 0.646 (W-F1 / SoftCons / HardCons).
+The TF-IDF baselines depend slightly on the scikit-learn version (the rest of the pipeline does not). With the pinned `environment.yml` (scikit-learn 1.3.2) the values are as above; with a newer scikit-learn (e.g. the latest version from `pip install -r requirements.txt`, checked on a fresh Colab) they are approximately plain 0.48 / 0.82 / 0.52 and directional 0.61 / 0.85 / 0.65 (W-F1 / SoftCons / HardCons); the differences to the table are below 0.01 in every metric.
 
 ### Variants (mean +- std over 3 seeds)
 
@@ -135,9 +136,7 @@ If the test set has a different pair structure, B/D may not transfer.
 `__forward/__reverse`). We have not checked with the organizers that this is allowed.
 3. SoftCons = 1.000 for B/D is by construction, not a model-quality claim.
 4. Dev numbers only; no test labels used.
-5. Modified official file: in the starter kit `main.py` (inside the cloned `external/` folder, not tracked here) we changed
-`torch.from_numpy(self.labels[idx])` to `.long()` (Windows int32 bug). Our own training code does not use the starter kit.
-6. Pilot-paper DeBERTa numbers use a different setup (combined track) and are not comparable.
+5. Pilot-paper DeBERTa numbers use a different setup (combined track) and are not comparable.
 
 ## Test submission (when the test file is released)
 
