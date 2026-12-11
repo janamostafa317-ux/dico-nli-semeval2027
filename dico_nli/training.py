@@ -48,7 +48,7 @@ def train_run(train_df, seed, lam, eval_sets=None, log=print):
     units = data.build_units(train_df)
     inv = torch.tensor(INV, device=device)
 
-    model = AutoModelForSequenceClassification.from_pretrained(MODEL, num_labels=4).to(device)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL, num_labels=4).float().to(device)
     no_decay = ["bias", "LayerNorm.weight"]
     groups = [
         {"params": [p for n, p in model.named_parameters() if not any(k in n for k in no_decay)], "weight_decay": WD},
