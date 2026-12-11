@@ -60,13 +60,16 @@ python scripts/evaluate_variants.py
 On a current Colab (Python 3.13), an old preinstalled protobuf can break loading the DeBERTa tokenizer; `requirements.txt` therefore requires `protobuf>=7.37.0`.
 
 Fixed: model `microsoft/deberta-v3-base`, max_len 32, lr 2e-5, weight decay 0.01, 6 epochs, warmup 10%, 8 units (pairs) per batch,
-grad-clip 1, last-epoch model (no checkpoint picking on dev), seeds 42/43/44. Training on a different GPU or library version will
-**not reproduce the logits bit-for-bit** (GPU nondeterminism: a Colab rerun of C with lambda = 1 changed about 3% of the argmax predictions
-of two seeds, with the same scores within seed std). That is why the committed logits are the reference for all reported numbers.
-Library versions: `requirements.txt` pins transformers 4.48.3; a fresh Colab with this file gave transformers 4.48.3 and torch 2.14.1+cu130.
-The exact library versions of the Colab sessions that produced `results/runs_v2/` were not logged. The lambda runs (`results/lambda_runs/`)
-were produced with transformers 5.24.1, after the fp32-loading fix (the model is loaded in fp32 because of NaN losses with transformers 5.x);
-this differs from the 4.48.3 pin in `requirements.txt`, which is another reason why the committed logits, not a retraining, are the reference.
+grad-clip 1, last-epoch model (no checkpoint picking on dev), seeds 42/43/44.
+
+Retraining check: on a fresh Colab T4 with the pinned requirements (Python 3.13, transformers 4.48.3, torch 2.14.1+cu130,
+protobuf 7.37.0), retraining variant A with seeds 42, 43, 44 gave logits identical to the committed `results/runs_v2/A_seed*.npz`
+(max absolute difference 0.0, same argmax on all 660 rows; mean W-F1 0.827 +- 0.013). This check was done for variant A only, on a T4;
+we did not repeat it for variant C with the pinned versions, and other GPUs or library versions may give slightly different logits.
+The lambda runs (`results/lambda_runs/`) were produced earlier with transformers 5.24.1 (the model is loaded in fp32 because of NaN losses
+with transformers 5.x), not with the 4.48.3 pin; a rerun of C with lambda = 1 in that setting changed about 3% of the argmax predictions of
+two seeds compared with `runs_v2/` (same scores within seed std). The exact library versions of the sessions that produced `results/runs_v2/`
+were not logged. The committed logits remain the reference for all reported numbers.
 
 ## Results (dev set, 660 rows = 277 reversible pairs + 106 single rows; official scorer)
 
