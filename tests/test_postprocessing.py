@@ -9,7 +9,7 @@ DEV = data.load(data.split_path(ROOT, "dev"))
 REF = data.split_path(ROOT, "dev", "reference")
 Y = DEV["label"].map({l: i for i, l in enumerate(LABELS)}).to_numpy()
 UNITS = data.build_units(DEV)
-TABLE = pd.read_csv("results/runs_v2/all_results.csv")
+TABLE = pd.read_csv("results/dev_results.csv")
 
 def test_dev_units():
     assert data.count_units(UNITS) == (277, 106)
