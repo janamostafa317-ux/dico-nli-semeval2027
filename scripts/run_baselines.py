@@ -14,6 +14,7 @@ Then score each file with the official scorer (see the README steps).
 """
 import os
 import random
+import sys
 
 import numpy as np
 import pandas as pd
@@ -21,6 +22,9 @@ from scipy.sparse import hstack
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from dico_nli import data as dico_data, metrics as dico_metrics  # noqa: E402
 
 SEED = 42
 random.seed(SEED)
@@ -36,12 +40,18 @@ dev = pd.read_csv(DEV)
 y_train, y_dev = train["label"], dev["label"]
 
 
+ROOT = dico_data.data_root()
+REF = dico_data.split_path(ROOT, "dev", "reference")
+SCORES = []
+
+
 def save(name, preds):
-    """Write predictions in the exact official format: instance_id,label."""
+    """Write predictions in the exact official format (instance_id,label) and score them with the OFFICIAL scorer."""
     path = os.path.join(OUT_DIR, f"dev_track1_{name}.csv")
     pd.DataFrame({"instance_id": dev["instance_id"], "label": preds}).to_csv(path, index=False)
-    wf1 = f1_score(y_dev, preds, average="weighted")
-    print(f"{name:<22} weighted-F1 = {wf1:.4f}   -> {path}")
+    off = dico_metrics.official_scores(path, REF, ROOT)
+    SCORES.append(dict(baseline=name, **off))
+    print(f"{name:<22} W-F1 = {off['wf1']:.4f}  SoftCons = {off['soft']:.4f}  HardCons = {off['hard']:.4f}   -> {path}")
 
 
 # ---------------------------------------------------------------- 1) Majority
@@ -94,3 +104,6 @@ X_dv2 = hstack([X_dv, v_o1.transform(o1_dv), v_o2.transform(o2_dv),
 clf2 = LogisticRegression(max_iter=5000, C=5.0, random_state=SEED)
 clf2.fit(X_tr2, y_train)
 save("tfidf_directional", clf2.predict(X_dv2))
+
+pd.DataFrame(SCORES).to_csv(os.path.join(OUT_DIR, "baseline_scores.csv"), index=False)
+print("wrote", os.path.join(OUT_DIR, "baseline_scores.csv"))
