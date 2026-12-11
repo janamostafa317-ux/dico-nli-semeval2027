@@ -57,6 +57,7 @@ python scripts/train_variants.py --seeds 42 43 44 --out results/runs_v2
 python scripts/train_variants.py --variants C --lam 0.1 --seeds 42 43 44 --out results/lambda_runs   # also 1.0 and 3.0
 python scripts/evaluate_variants.py
 ```
+On a current Colab (Python 3.13), an old preinstalled protobuf can break loading the DeBERTa tokenizer; `requirements.txt` therefore requires `protobuf>=7.37.0`.
 
 Fixed: model `microsoft/deberta-v3-base`, max_len 32, lr 2e-5, weight decay 0.01, 6 epochs, warmup 10%, 8 units (pairs) per batch,
 grad-clip 1, last-epoch model (no checkpoint picking on dev), seeds 42/43/44. Training on a different GPU or library version will
