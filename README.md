@@ -5,7 +5,7 @@ Metrics: Weighted F1 (W-F1), SoftCons, HardCons (official scorer from the organi
 
 **Course:** NLP Final Project, Fall 2026 - course code 02-24-03403
 **Team:** Jana Mostafa Hussein, Lina Abd Elrahman, Ahmed Mohamed Fouad, Rodaina Gomaa Altir
-**CodaBench team name:** larj (CodaBench competition 18038)
+**CodaBench team name:** larj-02-24-03403 (CodaBench competition 18038)
 
 ## Status (read first)
 
